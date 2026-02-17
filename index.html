@@ -3,25 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamX | Link Bypass</title>
+    <title>StreamX Pro | Premium Bypass</title>
     <style>
         :root { --red: #ff0000; --dark: #0f0f0f; --card: #1a1a1a; --gray: #333; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: var(--dark); color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
         .container { width: 100%; max-width: 450px; background: var(--card); padding: 35px 25px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); border: 1px solid var(--gray); text-align: center; }
-        h1 { color: var(--red); font-size: 2.2rem; margin-bottom: 25px; font-weight: 900; letter-spacing: 1px; }
-        h1 span { color: white; }
-        input { width: 100%; padding: 16px; background: #222; border: 1px solid #444; border-radius: 12px; color: white; margin-bottom: 15px; outline: none; font-size: 1rem; transition: 0.3s; }
-        input:focus { border-color: var(--red); }
+        h1 { color: var(--red); font-size: 2.2rem; margin-bottom: 25px; font-weight: 900; }
+        input { width: 100%; padding: 16px; background: #222; border: 1px solid #444; border-radius: 12px; color: white; margin-bottom: 15px; outline: none; font-size: 1rem; }
         .btn-gen { width: 100%; padding: 16px; background: var(--red); border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.3s; }
-        .btn-gen:active { transform: scale(0.98); }
-        
         .action-area { display: none; margin-top: 25px; padding-top: 25px; border-top: 1px solid var(--gray); }
-        .btn-play { width: 100%; padding: 16px; background: #28a745; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; margin-bottom: 12px; font-size: 1rem; text-decoration: none; display: inline-block; transition: 0.3s; }
-        .btn-play:hover { background: #218838; }
-        .btn-copy { width: 100%; padding: 14px; background: #444; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        .btn-copy:hover { background: #555; }
-        
+        .btn-play { width: 100%; padding: 16px; background: #28a745; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; margin-bottom: 12px; font-size: 1rem; text-decoration: none; display: inline-block; }
+        .btn-copy { width: 100%; padding: 14px; background: #444; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; }
         .loader { display: none; border: 4px solid #222; border-top: 4px solid var(--red); border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin: 20px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
@@ -31,12 +24,12 @@
 <div class="container">
     <h1>STREAM<span>X</span></h1>
     <input type="text" id="ytUrl" placeholder="Paste YouTube Link here...">
-    <button class="btn-gen" id="genBtn" onclick="generateLink()">GENERATE BYPASS LINK</button>
+    <button class="btn-gen" onclick="generateLink()">GENERATE BYPASS LINK</button>
 
     <div class="loader" id="loader"></div>
 
     <div class="action-area" id="actionArea">
-        <a id="playLink" href="#" target="_blank" class="btn-play">PLAY</a>
+        <a id="playLink" href="#" target="_blank" class="btn-play">VIDEO PLAY</a>
         <button class="btn-copy" onclick="copyToClipboard()">COPY DIRECT LINK</button>
     </div>
 </div>
@@ -56,26 +49,33 @@
         actionArea.style.display = "none";
 
         try {
-            const res = await fetch(`http://localhost:3000/get-url?url=${encodeURIComponent(urlInput)}`);
+            // Full URL path to avoid fetch errors
+            const res = await fetch(`/get-url?url=${encodeURIComponent(urlInput)}`);
+            
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || "Server response failed");
+            }
+
             const data = await res.json();
 
             if(data.bypassUrl) {
                 currentBypassUrl = data.bypassUrl;
                 playBtn.href = data.bypassUrl; 
-                
                 loader.style.display = "none";
                 actionArea.style.display = "block";
-            } else { throw new Error("Processing failed"); }
+            }
         } catch (e) {
             loader.style.display = "none";
             alert("Error: " + e.message);
+            console.error(e);
         }
     }
 
     function copyToClipboard() {
-        if(!currentBypassUrl) return;
-        navigator.clipboard.writeText(currentBypassUrl);
-        alert("Link Copied!");
+        navigator.clipboard.writeText(currentBypassUrl).then(() => {
+            alert("Link Copied!");
+        });
     }
 </script>
 
