@@ -1,0 +1,19 @@
+{
+  "name": "stream-x-downloader",
+  "version": "1.0.0",
+  "description": "Premium YouTube Video Bypass & Player",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "@distube/ytdl-core": "latest",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "author": "Sadhon",
+  "license": "MIT"
+}
